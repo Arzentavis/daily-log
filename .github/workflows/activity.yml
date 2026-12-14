@@ -1,0 +1,30 @@
+name: activity
+
+on:
+  schedule:
+    - cron: '35 6 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  commit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Commit on about 3-4 days a week
+        run: |
+          if [ "${{ github.event_name }}" = "schedule" ] && [ $((RANDOM % 2)) -eq 0 ]; then
+            echo "Skipping today"
+            exit 0
+          fi
+          git config user.name "Arzentavis"
+          git config user.email "253727581+Arzentavis@users.noreply.github.com"
+          n=$((RANDOM % 4 + 1))
+          for i in $(seq $n); do
+            echo "- $(date -u +%Y-%m-%dT%H:%M:%SZ) entry $i" >> log.md
+            git add log.md
+            git commit -m "Update log $(date -u +%Y-%m-%d)"
+          done
+          git push
